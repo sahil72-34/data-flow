@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataFlow Studio | Smart Excel & Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- SheetJS for Real Excel Read/Write -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js for Live Visual Graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+    
+    <!-- GLASS SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <h2>DataFlow</h2>
+            <span>Studio Pro</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-page="dashboardPage">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Overview & Excel</span>
+          </button>
+          <button class="nav-btn" data-page="addDataPage">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span>Add New Data</span>
+          </button>
+          <button class="nav-btn" data-page="formatPage">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Custom Format</span>
+          </button>
+          <button class="nav-btn" data-page="analyticsPage">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Visual Charts</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button id="loadDemoDataBtn" class="side-action-btn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Data
+        </button>
+        <button id="downloadSampleBtn" class="side-action-btn secondary">
+          <i class="fa-solid fa-file-excel"></i> Sample Template
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      
+      <!-- TOP NAVBAR -->
+      <header class="topbar">
+        <div class="title-block">
+          <span class="live-pill"><span class="pulse-dot"></span> LIVE WORKSPACE</span>
+          <h1 id="pageTitle">Dashboard & Excel Overview</h1>
+          <p id="pageSubtitle">Import Excel files, edit cells directly, or export reports</p>
+        </div>
+
+        <div class="header-controls">
+          <button id="themeToggleBtn" class="icon-pill-btn" title="Switch Dark/Light Theme">
+            <i class="fa-solid fa-sun"></i>
+          </button>
+          <button id="printReportBtn" class="action-pill neutral">
+            <i class="fa-solid fa-print"></i> Print / PDF
+          </button>
+          <button id="exportExcelBtn" class="action-pill success">
+            <i class="fa-solid fa-file-export"></i> Export Excel
+          </button>
+          <button id="clearAllBtn" class="action-pill danger">
+            <i class="fa-solid fa-trash"></i> Clear
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= PAGE 1: OVERVIEW & EXCEL ================= -->
+      <section id="dashboardPage" class="page-view active">
+        
+        <!-- 4 Gradient KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card glow-blue">
+            <div class="kpi-icon"><i class="fa-solid fa-database"></i></div>
+            <div class="kpi-info">
+              <span>Total Records</span>
+              <h3 id="statTotalRows">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card glow-purple">
+            <div class="kpi-icon"><i class="fa-solid fa-table-list"></i></div>
+            <div class="kpi-info">
+              <span>Active Columns</span>
+              <h3 id="statTotalCols">0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card glow-emerald">
+            <div class="kpi-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div class="kpi-info">
+              <span>Total Sum</span>
+              <h3 id="statNumericSum">₹0</h3>
+            </div>
+          </div>
+
+          <div class="kpi-card glow-amber">
+            <div class="kpi-icon"><i class="fa-solid fa-calculator"></i></div>
+            <div class="kpi-info">
+              <span>Average Value</span>
+              <h3 id="statAvgValue">₹0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stylish Excel Upload Dropzone -->
+        <div class="dropzone-card" id="uploadZone">
+          <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" hidden />
+          <div class="dropzone-inner">
+            <div class="upload-badge"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <div class="dropzone-text">
+              <h3>Drop your Excel (.xlsx, .xls) or CSV file here</h3>
+              <p>or <span class="highlight-link">browse files</span> — headers and columns auto-format instantly</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Table Panel -->
+        <div class="panel-card">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="searchInput" placeholder="Search records, names, amounts..." />
+            </div>
+
+            <div class="toolbar-right">
+              <span class="edit-hint"><i class="fa-solid fa-pen"></i> Double-click any cell to edit</span>
+              <button class="action-pill primary" id="quickAddBtn">
+                <i class="fa-solid fa-plus"></i> Add Row
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table id="dataTable">
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="empty-box">
+            <div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div>
+            <h4>No records in table yet</h4>
+            <p>Upload an Excel file above, click <strong>Load Demo Data</strong>, or add rows manually.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 2: ADD NEW DATA ================= -->
+      <section id="addDataPage" class="page-view">
+        <div class="panel-card form-wrapper">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-circle-plus"></i> Add New Entry</h2>
+            <p>All fields below automatically adapt to your active Excel columns</p>
+          </div>
+
+          <form id="dynamicEntryForm">
+            <div id="dynamicFieldsContainer" class="form-grid"></div>
+
+            <div class="form-footer">
+              <button type="submit" class="action-pill primary">
+                <i class="fa-solid fa-check"></i> Save Record
+              </button>
+              <button type="reset" class="action-pill neutral">Reset</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 3: CUSTOM EXCEL FORMAT ================= -->
+      <section id="formatPage" class="page-view">
+        <div class="panel-card form-wrapper">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-sliders"></i> Design Your Own Excel Structure</h2>
+            <p>Create custom columns from scratch or pick ready-made business templates</p>
+          </div>
+
+          <!-- Quick Preset Templates -->
+          <div class="preset-bar">
+            <span>Quick Presets:</span>
+            <button type="button" class="preset-chip" data-preset="sales">Sales & Billing</button>
+            <button type="button" class="preset-chip" data-preset="inventory">Stock & Inventory</button>
+            <button type="button" class="preset-chip" data-preset="crm">Client Leads CRM</button>
+          </div>
+
+          <div class="col-input-row">
+            <input type="text" id="newColumnName" placeholder="New column title (e.g., GSTIN, City, Payment Mode)..." />
+            <button type="button" id="addColumnBtn" class="action-pill primary">
+              <i class="fa-solid fa-plus"></i> Add Column
+            </button>
+          </div>
+
+          <div class="tags-wrap" id="columnsList"></div>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 4: VISUAL ANALYTICS CHARTS ================= -->
+      <section id="analyticsPage" class="page-view">
+        <div class="charts-grid">
+          <div class="panel-card chart-box">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-chart-bar"></i> Record Values Breakdown</h2>
+              <p>Visual bar chart generated from your numeric column</p>
+            </div>
+            <canvas id="barChartCanvas"></canvas>
+          </div>
+
+          <div class="panel-card chart-box">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-chart-pie"></i> Share Distribution</h2>
+              <p>Proportional distribution across top entries</p>
+            </div>
+            <canvas id="doughnutChartCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
